@@ -177,7 +177,7 @@ cte_union as (
         UNION ALL SELECT * FROM init_task
     )
     WHERE 
-        '2027-11-07' <= COALESCE(TS_TASK_UTC,TS_TASK_LOCAL)
+        '2026-11-07' <= COALESCE(TS_TASK_UTC,TS_TASK_LOCAL)
         --DATEADD(MONTH,-1,current_date) <= COALESCE(TS_TASK_UTC,TS_TASK_LOCAL)
         AND DATEADD(MONTH,1,current_date) >= COALESCE(TS_TASK_UTC,TS_TASK_LOCAL)
 ),

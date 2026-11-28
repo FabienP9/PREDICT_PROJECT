@@ -58,7 +58,7 @@ def login_to_bi(session: requests.Session, login_url: str) -> Tuple[Literal[0, 1
     return login_post_successful, login_payload['sid']
 
 @config_decorators.exit_program(log_filter=lambda args: {k: args[k] for k in ('is_to_edit',) })
-def post_to_bi(message_content: str, session: requests.Session, post_url: str, sid: str, is_to_edit: Literal[0,1]):
+def post_to_bi(topic_row, message_content: str, session: requests.Session, post_url: str, sid: str, is_to_edit: Literal[0,1]):
 
     '''
         Attempt to post to the BI forum (while already logged in)
@@ -74,6 +74,7 @@ def post_to_bi(message_content: str, session: requests.Session, post_url: str, s
             Exit the porgram with issue with the function (using decorator)
     '''
 
+    message_content = message_content.replace("#EDITED_MESSAGE#",f"viewtopic.php?p={topic_row.MESSAGE_ID_TO_EDIT}#p{topic_row.MESSAGE_ID_TO_EDIT}")
     post_payload = {
         'sid' : sid,
         'message': message_content,
@@ -159,7 +160,7 @@ def login_and_post_message_bi(topic_row: pd.Series, message_content: str, is_to_
             
             if login_successful:
                 # we try to post
-                post_successful = post_to_bi(message_content, session, post_url, sid, is_to_edit)
+                post_successful = post_to_bi(topic_row, message_content, session, post_url, sid, is_to_edit)
             
             if not (login_successful and post_successful):
                 #if it didn't work we wait one second and retry

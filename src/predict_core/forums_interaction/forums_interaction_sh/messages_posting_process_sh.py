@@ -66,6 +66,7 @@ def post_to_sh(topic_row: Tuple, token: str, user_id: str, message_content: str)
     '''
 
     forum_url = os.getenv('SH_URL')
+    message_content = message_content.replace("#EDITED_MESSAGE#",f"{forum_url.replace("api","www")}/t/{topic_row.TOPIC_ID}?page=1")
     response = requests.post(
         forum_url + "/rest/v1/posts?select=id",
         headers={
@@ -86,7 +87,7 @@ def post_to_sh(topic_row: Tuple, token: str, user_id: str, message_content: str)
     if response.status_code != 201:
         raise ValueError(f"{var.SOFT_ERROR_TAG} Response {response.status_code} - Error {response.text[:500]}")
   
-def edit_to_sh(token, topic_row: Tuple, message_content: str):
+def edit_to_sh(topic_row: Tuple, token: str, user_id: str, message_content: str):
     
     forum_url = os.getenv('SH_URL')
     response = requests.patch(
@@ -123,9 +124,9 @@ def login_and_post_message_sh(topic_row: pd.Series, message_content: str, is_to_
     if is_to_edit == 1:
         date_update = datetime.now(ZoneInfo(topic_row.FORUM_TIMEZONE)).strftime("%d/%m - %H:%M")
         if is_result == 1:
-            string_update = "[i][Message auto-généré présentant la dernière ouverture de journée pour pronostics - Mis a jour le " + date_update + "][/i]"
+            string_update = "<br><em>[Message auto-généré présentant la dernière ouverture de journée pour pronostics - Mis a jour le " + date_update + "]</em>"
         else:
-            string_update = "[i][Message auto-généré présentant les derniers résultats - Mis a jour le " + date_update + "][/i]"
+            string_update = "<br><em>[Message auto-généré présentant les derniers résultats - Mis a jour le " + date_update + "]</em>"
         
         message_content = message_content.replace(var.MESSAGE_PREFIX_PROGRAM_STRING,
                                                               var.MESSAGE_PREFIX_PROGRAM_STRING + "\n" + string_update + "\n")

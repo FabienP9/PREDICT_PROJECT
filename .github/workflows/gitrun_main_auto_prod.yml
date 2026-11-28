@@ -137,8 +137,8 @@ jobs:
         id: run_program
         if: ${{ env.should_proceed == 'true' }}
         run: |
-          set -e # exit if error at any moment
           echo "program_ran=true" >> $GITHUB_ENV
+          set -e # exit if error at any moment
           python3 -m src.predict_core.entry_point.main
           echo "output=$(cat json_file_email_details.json | base64 -w0)" >> $GITHUB_ENV
 

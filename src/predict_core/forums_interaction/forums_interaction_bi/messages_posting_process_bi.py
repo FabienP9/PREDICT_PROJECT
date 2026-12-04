@@ -132,7 +132,7 @@ def login_and_post_message_bi(topic_row: pd.Series, message_content: str, is_to_
     time_max = var.TIME_MESSAGE_WAIT
     if is_to_edit == 1:
         date_update = datetime.now(ZoneInfo(topic_row.FORUM_TIMEZONE)).strftime("%d/%m - %H:%M")
-        if is_result == 1:
+        if is_result == 0:
             string_update = "[i][Message auto-généré présentant la dernière ouverture de journée pour pronostics - Mis a jour le " + date_update + "][/i]"
         else:
             string_update = "[i][Message auto-généré présentant les derniers résultats - Mis a jour le " + date_update + "][/i]"

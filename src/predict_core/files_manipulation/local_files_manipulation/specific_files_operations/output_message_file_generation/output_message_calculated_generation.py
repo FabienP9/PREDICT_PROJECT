@@ -325,7 +325,7 @@ def get_predictchamp_result(df_gamepredictchamp: pd.DataFrame, sr_snowflake_acco
 
     # We aggregate leaders users and others per team
     def teams_group(g: pd.DataFrame) -> str:
-        team_string = "".join(f"|1b|{line}|1e|" for line in g.loc[g["RANK_USER_TEAM"] == 1, "STRING"])
+        team_string = "".join(f"|1b|-> {line}|1e|" for line in g.loc[g["RANK_USER_TEAM"] == 1, "STRING"])
         others = g.loc[g["RANK_USER_TEAM"] != 1, "STRING"].tolist()
         if others:
             team_string += "   - [__L__Not counted__L__: " + "/ ".join(others) + "]"
@@ -350,19 +350,19 @@ def get_predictchamp_result(df_gamepredictchamp: pd.DataFrame, sr_snowflake_acco
     )
     
     # We wrap in quotes block
-    df_team_summary["TEAM_STRING"] = "__F__quote2begin__F____L__FOR__L__ " + df_team_summary["TEAM_NAME"] + ":|1b|" + df_team_summary["TEAM_STRING"] + "|1e|__F__quote2end__F__"
+    df_team_summary["TEAM_STRING"] = "__F__quote2begin__F____L__FOR__L__ " + df_team_summary["TEAM_NAME"] + ":" + df_team_summary["TEAM_STRING"] + "__F__quote2end__F__"
     
     # We aggregate team string per game
     df_game_output = (
         df_team_summary
         .groupby("GAME_KEY", as_index=False)
-        .agg(TEAM_STRING=("TEAM_STRING", lambda lines: "".join(f"|1b|{line}|1e|" for line in lines)))
+        .agg(TEAM_STRING=("TEAM_STRING", lambda lines: "".join(f"{line}" for line in lines)))
     )
     # we calculate the final string
     df_final = df_gamepredictchamp_modified.merge(df_game_output, on="GAME_KEY", how="left")
     df_final["RESULT_STRING"] = np.where(
         df_final["TEAM_STRING"].notna(),
-        df_final["STRING"] + "|1b|" + df_final["TEAM_STRING"] + "|1e|",
+        df_final["STRING"] + df_final["TEAM_STRING"],
         df_final["STRING"]
     )
     RESULTS_PREDICTCHAMP = "".join(f"|1b|{line}|1e|" for line in df_final["RESULT_STRING"].tolist())

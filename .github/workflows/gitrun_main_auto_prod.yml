@@ -23,10 +23,6 @@ jobs:
       BI_URL: ${{ secrets.BI_URL }}
       BI_USERNAME: ${{ secrets.BI_USERNAME }}
       BI_PASSWORD: ${{ secrets.BI_PASSWORD }}
-      SH_URL: ${{ secrets.SH_URL }}
-      SH_USERNAME: ${{ secrets.SH_USERNAME }}
-      SH_PASSWORD: ${{ secrets.SH_PASSWORD }}
-      SH_API_KEY: ${{ secrets.SH_API_KEY }}
       SNOWFLAKE_USERNAME: ${{ secrets.SNOWFLAKE_USERNAME }}
       SNOWFLAKE_PASSWORD: ${{ secrets.SNOWFLAKE_PASSWORD }}
       LNB_URL: ${{ secrets.LNB_URL }}
@@ -137,8 +133,8 @@ jobs:
         id: run_program
         if: ${{ env.should_proceed == 'true' }}
         run: |
-          echo "program_ran=true" >> $GITHUB_ENV
           set -e # exit if error at any moment
+          echo "program_ran=true" >> $GITHUB_ENV
           python3 -m src.predict_core.entry_point.main
           echo "output=$(cat json_file_email_details.json | base64 -w0)" >> $GITHUB_ENV
 

@@ -8,6 +8,7 @@
 import logging
 import os
 import pandas as pd
+import numpy as np
 
 from ..config import config_decorators
 from ..config.config_variables import config_global_variables as var

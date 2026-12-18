@@ -108,9 +108,9 @@ def calculate_output_need_auto(sr_snowflake_account: pd.Series, df_task_done: pd
 
     if not df_notrun.empty:
         #If there are several needs same utc time, we take alphabetically the first one - the other one will be run at next run
-        df_output_need = df_notrun.sort_values(by=['TASK_RUN','SEASON_ID','GAMEDAY','TS_TASK_UTC'])
+        df_output_need = (df_notrun.assign(_rand=np.random.default_rng().random(len(df_notrun))).sort_values('_rand').drop(columns='_rand')).iloc[0]
         logging.info("OUTPUT NEED -> CALCULATING OUTPUT NEED - AUTOMATIC RUN [DONE]")
-        return df_output_need.iloc[0]
+        return df_output_need
     
     raise ValueError("OUTPUT NEED -> Not found a matching task")
 
